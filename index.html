@@ -28,12 +28,13 @@ button:disabled{opacity:.55;cursor:default}
 button:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
 #msg{margin-top:12px;font-size:15px;min-height:22px}
 .er{color:var(--er)}.ok{color:var(--ok);font-weight:600}
+td.missing{background:rgba(179,38,30,.14);box-shadow:inset 0 0 0 2px var(--er)}
 </style>
 </head>
 <body>
 <main>
 <h1>Weekly timetable</h1>
-<p>Write what you’re doing in each time slot. Leave a box empty if you’re free, then press Submit.</p>
+<p>Write what you’re doing in each time slot. Every box must be filled. If you’re free, write “Free” or “-”. Then press Submit.</p>
 
 <div class="fields">
 <div><label for="nm">Your name</label>
@@ -50,7 +51,7 @@ button:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
 
 <script>
 // ---- Setting: paste your Google Apps Script web app address between the quotes ----
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx300THRVC05lqHLyGIdEwyD99nPchD-FmFVg3B4hTu_TJZWtGnexhW_9oK9A9rhhBNMA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2MHhoFhaMOEZXky-NI5WjBFNwLocLaP7qQ6o24XAX-GWcSR4YP_DZX3_81--f7IFnPg/exec";
 const START = 6, END = 22;   // first and last hour shown
 // ------------------------------------------------------------------------------------
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -70,6 +71,7 @@ HOURS.forEach((h,i)=>{
   tb.appendChild(tr);
 });
 g.appendChild(tb);
+g.addEventListener("input",e=>{if(e.target.value.trim())e.target.parentElement.classList.remove("missing")});
 
 function msg(t,c){const m=$("#msg");m.textContent=t;m.className=c||""}
 
@@ -79,7 +81,19 @@ $("#go").onclick=async()=>{
   if(!pos){msg("Enter your position first.","er");$("#pos").focus();return}
   if(!SCRIPT_URL){msg("This form isn’t connected yet. Tell your supervisor.","er");return}
   const cells=HOURS.map(()=>DAYS.map(()=>""));
-  g.querySelectorAll("textarea").forEach(t=>{cells[t.dataset.r][t.dataset.c]=t.value.trim()});
+  let missing=[];
+  g.querySelectorAll("textarea").forEach(t=>{
+    const v=t.value.trim();
+    cells[t.dataset.r][t.dataset.c]=v;
+    t.parentElement.classList.toggle("missing",!v);
+    if(!v)missing.push(t);
+  });
+  if(missing.length){
+    msg(missing.length+" box"+(missing.length>1?"es are":" is")+" still empty (shown in red). Fill every box. If you’re free, write “Free” or “-”.","er");
+    missing[0].scrollIntoView({block:"center",inline:"center"});
+    missing[0].focus({preventScroll:true});
+    return;
+  }
   const btn=$("#go");btn.disabled=true;msg("Submitting…");
   try{
     // text/plain avoids a browser pre-check that Google Apps Script doesn't answer
