@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Weekly Timetable</title>
+<title>Formulir Jadwal Aktivitas Operator Mingguan</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d2320;--mut:#66706a;--bd:#d9ddd6;--ac:#1f6f5c;--bt:#fff;--hd:#e9efeb;--er:#b3261e;--ok:#1d7a46;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#141816;--card:#1e2421;--tx:#e8ece9;--mut:#98a39c;--bd:#35403a;--ac:#5cc4a8;--bt:#0d1411;--hd:#26302b;--er:#f2837c;--ok:#5cc489;color-scheme:dark}}
@@ -33,19 +33,30 @@ td.missing{background:rgba(179,38,30,.14);box-shadow:inset 0 0 0 2px var(--er)}
 </head>
 <body>
 <main>
-<h1>Weekly timetable</h1>
-<p>Write what you’re doing in each time slot. Every box must be filled. If you’re free, write “Free” or “-”. Then press Submit.</p>
+<h1>Formulir Jadwal Aktivitas Operator Mingguan</h1>
+<div class="intro">
+  <p>Mohon isi kegiatan Anda pada setiap jam kerja sesuai kondisi sebenarnya, dengan asumsi jadwal produksi sedang penuh (termasuk lembur). Tuliskan semua pekerjaan Anda, baik kegiatan rutin, rapat, maupun pekerjaan tambahan. Contohnya:</p>
+
+  <ul>
+    <li><strong>Persiapan:</strong> bongkar material, cuci alat, setting alat, sterilisasi, disinfeksi, uji integritas filter, dll.</li>
+    <li><strong>Produksi:</strong> Cutting, Medium Change, Pasase, Inokulasi, Pooling, Bulk Monovalen, Blending, Filling.</li>
+    <li><strong>Kegiatan terkait produksi:</strong> Sanitasi Rutin, Uji Kebocoran/Pressure Hold Tangki, Sterilisasi/Disinfeksi Tangki 500L, Pengiriman Sampel, Uji Mesin Filling, dll.</li>
+    <li><strong>Pekerjaan dokumen:</strong> Batch Production Record (BPR), dokumen Sanitasi-Fumigasi, Logbook alat, Live-Trend, laporan THP (BMS/GMS) harian, entry data ERP, ceklis Freezer/Coldroom, dll.</li>
+  </ul>
+
+  <p><strong>Semua kotak wajib diisi.</strong> Jika pada jam tertentu tidak ada kegiatan, tulis “N/A”, “Waktu Kosong”, atau “-”. Mohon isi sedetail mungkin. Setelah selesai, tekan tombol <strong>Submit</strong>.</p>
+</div>
 
 <div class="fields">
-<div><label for="nm">Your name</label>
-<input id="nm" type="text" placeholder="e.g. Budi Santoso" autocomplete="name"></div>
-<div><label for="pos">Position</label>
-<input id="pos" type="text" placeholder="e.g. Cell Culture Operator"></div>
+<div><label for="nm">Nama Anda</label>
+<input id="nm" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name"></div>
+<div><label for="pos">Posisi/Jabatan</label>
+<input id="pos" type="text" placeholder="Contoh: Operator Produksi Biakan Sel OPV"></div>
 </div>
 
 <div class="wrap"><table id="grid"></table></div>
 
-<button id="go">Submit timetable</button>
+<button id="go">Submit Form</button>
 <div id="msg" role="status"></div>
 </main>
 
@@ -54,11 +65,11 @@ td.missing{background:rgba(179,38,30,.14);box-shadow:inset 0 0 0 2px var(--er)}
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2MHhoFhaMOEZXky-NI5WjBFNwLocLaP7qQ6o24XAX-GWcSR4YP_DZX3_81--f7IFnPg/exec";
 const START = 6, END = 22;   // first and last hour shown
 // ------------------------------------------------------------------------------------
-const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAYS=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
 const HOURS=[];for(let h=START;h<END;h++)HOURS.push(h+"–"+(h+1));
 const $=s=>document.querySelector(s);
 const g=$("#grid");
-g.innerHTML="<thead><tr><th>Hours</th>"+DAYS.map(d=>"<th>"+d+"</th>").join("")+"</tr></thead>";
+g.innerHTML="<thead><tr><th>Jam Kerja</th>"+DAYS.map(d=>"<th>"+d+"</th>").join("")+"</tr></thead>";
 const tb=document.createElement("tbody");
 HOURS.forEach((h,i)=>{
   const tr=document.createElement("tr"),th=document.createElement("td");
@@ -77,8 +88,8 @@ function msg(t,c){const m=$("#msg");m.textContent=t;m.className=c||""}
 
 $("#go").onclick=async()=>{
   const name=$("#nm").value.trim(),pos=$("#pos").value.trim();
-  if(!name){msg("Enter your name first.","er");$("#nm").focus();return}
-  if(!pos){msg("Enter your position first.","er");$("#pos").focus();return}
+  if(!name){msg("Mohon isi kolom nama terlebih dahulu.","er");$("#nm").focus();return}
+  if(!pos){msg("Mohon isi kolom posisi/jabatan terlebih dahulu.","er");$("#pos").focus();return}
   if(!SCRIPT_URL){msg("This form isn’t connected yet. Tell your supervisor.","er");return}
   const cells=HOURS.map(()=>DAYS.map(()=>""));
   let missing=[];
@@ -89,7 +100,7 @@ $("#go").onclick=async()=>{
     if(!v)missing.push(t);
   });
   if(missing.length){
-    msg(missing.length+" box"+(missing.length>1?"es are":" is")+" still empty (shown in red). Fill every box. If you’re free, write “Free” or “-”.","er");
+    msg(missing.length+" box"+(missing.length>1?"es ":" ")+" masih kosong (ditandai dengan warna merah). Mohon isi setiap box. Jika tidak ada kegiatan kerja, isi “N/A” atau “-”.","er");
     missing[0].scrollIntoView({block:"center",inline:"center"});
     missing[0].focus({preventScroll:true});
     return;
@@ -100,9 +111,9 @@ $("#go").onclick=async()=>{
     const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({name,position:pos,days:DAYS,hours:HOURS,cells})});
     const out=await res.json();
     if(!out.ok)throw new Error(out.error||"failed");
-    msg("Submitted ✓ Thank you, "+name+". You can submit again to update it.","ok");
+    msg("Submitted ✓ Terima kasih, "+name+". Anda bisa men-submit ulang apabila ingin mengganti.","ok");
   }catch(e){
-    msg("Could not submit. Check your internet connection and try again.","er");
+    msg("Tidak bisa submit. Mohon periksa koneksi internet dan coba lagi.","er");
   }
   btn.disabled=false;
 };
